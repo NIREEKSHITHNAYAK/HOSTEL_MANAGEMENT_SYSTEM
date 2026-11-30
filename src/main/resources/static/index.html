@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HostelHub | Hostel Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark topbar">
+        <div class="container-fluid px-lg-5"><a class="navbar-brand fw-bold" href="#"><span class="brand-icon"><i
+                        class="bi bi-buildings"></i></span> Hostel<span class="brand-accent">Hub</span></a>
+            <div class="ms-auto d-flex align-items-center gap-2"><span class="status-dot"></span><span class="small text-white-50">Management Console</span></div>
+        </div>
+    </nav>
+    <main class="container-fluid px-3 px-lg-5 py-4">
+        <div class="hero d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+            <div>
+                <div class="eyebrow">HOSTEL ADMINISTRATION</div>
+                <h1>Resident Overview</h1>
+                <p class="mb-0 text-muted">Manage admissions, rooms, and fee records from one place.</p>
+            </div>
+            <div class="date-chip"><i class="bi bi-calendar3"></i><span id="todayLabel">Today</span></div>
+        </div>
+        <div id="alertArea"></div>
+        <div class="row g-3 mb-4" id="statCards">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-label">Total Residents</div>
+                    <div class="stat-value" id="totalResidents">—</div>
+                    <div class="stat-foot"><i class="bi bi-people"></i> Registered students</div>
+                    <div class="stat-icon blue"><i class="bi bi-people"></i></div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-label">Fee Defaulters</div>
+                    <div class="stat-value" id="defaulters">—</div>
+                    <div class="stat-foot"><i class="bi bi-exclamation-circle"></i> Pending balance</div>
+                    <div class="stat-icon amber"><i class="bi bi-wallet2"></i></div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-label">Fees Collected</div>
+                    <div class="stat-value" id="collected">—</div>
+                    <div class="stat-foot"><i class="bi bi-check2-circle"></i> Total paid so far</div>
+                    <div class="stat-icon green"><i class="bi bi-cash-stack"></i></div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-label">Outstanding Balance</div>
+                    <div class="stat-value" id="outstanding">—</div>
+                    <div class="stat-foot"><i class="bi bi-clock-history"></i> Pending collection</div>
+                    <div class="stat-icon red"><i class="bi bi-hourglass-split"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-12 col-xl-4">
+                <section class="panel h-100">
+                    <div class="panel-head">
+                        <div>
+                            <h2 id="formHeading">Add Resident</h2>
+                            <p>Enter resident and fee information</p>
+                        </div><span class="panel-symbol"><i class="bi bi-person-plus"></i></span>
+                    </div>
+                    <form id="studentForm" class="p-3 p-lg-4"><input type="hidden" id="studentID">
+                        <div class="mb-3"><label class="form-label" for="studentName">Student name</label><input class="form-control" id="studentName" maxlength="100" placeholder="Full name" required>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-6"><label class="form-label" for="roomNumber">Room number</label><input class="form-control" id="roomNumber" maxlength="10" pattern="[A-Za-z0-9/-]+" placeholder="A-101" required></div>
+                            <div class="col-6"><label class="form-label" for="admissionDate">Admission
+                                    date</label><input type="date" class="form-control" id="admissionDate" required>
+                            </div>
+                        </div>
+                        <div class="row g-3 mt-1">
+                            <div class="col-6"><label class="form-label" for="totalFees">Total fees (₹)</label><input type="number" min="0" step="0.01" class="form-control" id="totalFees" placeholder="0.00" required></div>
+                            <div class="col-6"><label class="form-label" for="feesPaid">Fees paid (₹)</label><input type="number" min="0" step="0.01" class="form-control" id="feesPaid" placeholder="0.00" required></div>
+                        </div>
+                        <div class="pending-preview mt-3">
+                            <div><span class="preview-label">Pending fees preview</span><small>Calculated
+                                    automatically</small></div><strong id="pendingPreview">₹0.00</strong>
+                        </div>
+                        <div class="d-flex gap-2 mt-4"><button class="btn btn-primary flex-grow-1" type="submit" id="saveBtn"><i class="bi bi-check2-circle me-1"></i> Save Resident</button><button class="btn btn-light" type="button" id="resetBtn">Reset</button></div>
+                    </form>
+                </section>
+            </div>
+            <div class="col-12 col-xl-8">
+                <section class="panel">
+                    <div class="panel-head flex-wrap">
+                        <div>
+                            <h2>Resident Directory</h2>
+                            <p>Live records from the database</p>
+                        </div><button class="btn btn-outline-secondary btn-sm" id="refreshBtn"><i
+                                class="bi bi-arrow-clockwise"></i> Refresh</button>
+                    </div>
+                    <div class="p-3 p-lg-4 pt-0">
+                        <div class="toolbar mb-3">
+                            <div class="searchbox"><i class="bi bi-search"></i><input id="searchInput" type="search" placeholder="Search name, room or ID"></div><select id="roomQuickFilter" class="form-select filter-select">
+                                <option value="">All rooms</option>
+                            </select><button class="btn btn-outline-primary btn-sm" id="pendingReportBtn"><i
+                                    class="bi bi-wallet2 me-1"></i>Defaulters</button>
+                        </div>
+                        <div class="table-responsive resident-table">
+                            <table class="table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Resident</th>
+                                        <th>Room</th>
+                                        <th>Admission</th>
+                                        <th>Fees / Paid</th>
+                                        <th>Pending</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentTable">
+                                    <tr>
+                                        <td colspan="7" class="text-center py-5 text-muted">Loading resident records…
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-footer d-flex flex-wrap justify-content-between gap-2"><span id="recordCount">0 records</span><span class="text-muted">Data saved in MySQL</span>
+                        </div>
+                    </div>
+                </section>
+                <section class="panel mt-4">
+                    <div class="panel-head">
+                        <div>
+                            <h2>Reports & Filters</h2>
+                            <p>Run database-backed resident reports</p>
+                        </div><span class="panel-symbol"><i class="bi bi-file-earmark-bar-graph"></i></span>
+                    </div>
+                    <div class="p-3 p-lg-4">
+                        <div class="row g-3">
+                            <div class="col-12 col-md-4"><label class="form-label">Room occupancy</label>
+                                <div class="input-group"><input class="form-control" id="reportRoom" placeholder="Room no."><button class="btn btn-outline-primary" id="roomReportBtn">View</button></div>
+                            </div>
+                            <div class="col-12 col-md-8"><label class="form-label">Admissions date range</label>
+                                <div class="row g-2">
+                                    <div class="col"><input type="date" class="form-control" id="dateStart"></div>
+                                    <div class="col"><input type="date" class="form-control" id="dateEnd"></div>
+                                    <div class="col-auto"><button class="btn btn-outline-primary" id="admissionsReportBtn">Run report</button></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="report-result mt-3" id="reportResult"><i class="bi bi-info-circle me-2"></i>Choose a report above to view results here.</div>
+                    </div>
+                </section>
+            </div>
+        </div>
+        <footer class="py-4 text-center small text-muted">HostelHub • Hostel Management System <span class="mx-1">|</span> Student Project</footer>
+    </main>
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Delete resident record?</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">This action permanently removes this resident from the database.</div>
+                <div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-danger" id="confirmDelete">Delete record</button></div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
