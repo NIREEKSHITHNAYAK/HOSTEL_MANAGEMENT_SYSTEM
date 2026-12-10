@@ -137,7 +137,7 @@ Screenshot
 
 Dashboard :
 
-"C:\Users\LENOVO\OneDrive\Pictures\Screenshots\Project\Dashboard.png"
+
 
 ----------------------------------------------------------------------------------------------
 
