@@ -125,6 +125,10 @@ Stores:
 - Fees Paid
 - Pending Fees
 
+🌐 Live Demo
+
+Deployed Application: https://hostelmanagementsystem-production-bd49821a.up.railway.app/
+
 ---------------------------------------------------------------------------------------------
 
 Screenshot
