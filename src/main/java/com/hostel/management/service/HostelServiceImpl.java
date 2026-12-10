@@ -71,6 +71,8 @@ public class HostelServiceImpl implements HostelService {
     }
 
     public List<HostelStudentDTO> byRoom(String roomNo) {
+        if (!rooms().contains(roomNo.trim().toUpperCase()))
+            throw new IllegalArgumentException("Room number must be selected from the available rooms.");
         return repo.findByRoomNumber(roomNo.trim().toUpperCase()).stream().map(this::toDto).toList();
     }
 

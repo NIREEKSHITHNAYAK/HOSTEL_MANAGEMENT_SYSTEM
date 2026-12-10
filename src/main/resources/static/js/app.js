@@ -25,6 +25,7 @@ function resetForm() { el('studentForm').reset();
     el('saveBtn').innerHTML = '<i class="bi bi-check2-circle me-1"></i> Save Resident';
     el('pendingPreview').textContent = '₹0.00';
     el('studentName').classList.remove('is-invalid');
+    ['totalFees', 'feesPaid'].forEach(id => el(id).classList.remove('is-invalid'));
     setEditing(false); }
 async function request(url, opts = {}) { const res = await fetch(url, opts); if (!res.ok) { let data = {}; try { data = await res.json() } catch {} throw new Error(data.message || `Request failed (${res.status})`); } if (res.status === 204) return null; return res.json(); }
 async function loadRooms(keep) { try { roomOptions = await request(`${API}/rooms`); } catch (e) { roomOptions = []; }
@@ -32,7 +33,11 @@ async function loadRooms(keep) { try { roomOptions = await request(`${API}/rooms
         cur = keep === undefined ? sel.value : keep;
     const list = cur && !roomOptions.includes(cur) ? [...roomOptions, cur].sort() : roomOptions;
     sel.innerHTML = '<option value="">Select room</option>' + list.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
-    sel.value = cur || ''; }
+    sel.value = cur || '';
+    const rep = el('reportRoom'),
+        rcur = rep.value;
+    rep.innerHTML = '<option value="">Select room</option>' + roomOptions.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+    rep.value = roomOptions.includes(rcur) ? rcur : ''; }
 async function loadResidents() { try { residents = (await request(API)).sort((a, b) => a.studentID - b.studentID);
         await loadRooms();
         render();
@@ -67,6 +72,7 @@ async function editResident(id) { const s = residents.find(x => x.studentID === 
     el('totalFees').value = s.totalFees;
     el('feesPaid').value = s.feesPaid;
     el('studentName').classList.remove('is-invalid');
+    checkFees();
     el('formHeading').textContent = 'Edit Resident';
     el('saveBtn').innerHTML = '<i class="bi bi-save me-1"></i> Update Resident';
     setEditing(true);
@@ -76,12 +82,22 @@ async function editResident(id) { const s = residents.find(x => x.studentID === 
 function askDelete(id) { deleteTarget = id;
     modal.show(); }
 el('studentTable').addEventListener('click', e => { const b = e.target.closest('button[data-edit],button[data-delete]'); if (!b) return; if (b.dataset.edit) editResident(Number(b.dataset.edit)); else askDelete(Number(b.dataset.delete)); });
+function checkFees() { const tv = el('totalFees').value,
+        pv = el('feesPaid').value,
+        t = Number(tv),
+        p = Number(pv); let tm = '',
+        pm = ''; if (tv !== '' && (isNaN(t) || t < 0)) tm = 'Total fees cannot be negative.'; if (pv !== '' && (isNaN(p) || p < 0)) pm = 'Fees paid cannot be negative.'; else if (!tm && tv !== '' && pv !== '' && p > t) pm = 'Fees paid cannot exceed total fees.';
+    el('totalError').textContent = tm;
+    el('paidError').textContent = pm;
+    el('totalFees').classList.toggle('is-invalid', !!tm);
+    el('feesPaid').classList.toggle('is-invalid', !!pm); return !tm && !pm; }
+['totalFees', 'feesPaid'].forEach(id => el(id).addEventListener('input', checkFees));
 function checkName() { const v = el('studentName').value.trim(),
         bad = v !== '' && !NAME_RE.test(v);
     el('studentName').classList.toggle('is-invalid', bad); return !bad; }
 el('studentName').addEventListener('input', checkName);
 el('studentForm').addEventListener('submit', async e => { e.preventDefault(); let total = Number(el('totalFees').value),
-        paid = Number(el('feesPaid').value); if (paid > total) { alertMsg('Fees paid cannot exceed total fees.'); return; } if (!el('studentName').value.trim() || !checkName()) { alertMsg('Student name may contain only English letters (A-Z, a-z), with single spaces between words.'); el('studentName').focus(); return; } if (!el('roomNumber').value) { alertMsg('Select a room number from the list.'); return; } const id = el('studentID').value; const data = { studentName: el('studentName').value.trim(), roomNumber: el('roomNumber').value.trim().toUpperCase(), admissionDate: el('admissionDate').value, totalFees: total, feesPaid: paid }; try { await request(id ? `${API}/${id}` : API, { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        paid = Number(el('feesPaid').value); if (!checkFees()) { alertMsg(el('paidError').textContent || el('totalError').textContent); el((el('paidError').textContent ? 'feesPaid' : 'totalFees')).focus(); return; } if (!el('studentName').value.trim() || !checkName()) { alertMsg('Student name may contain only English letters (A-Z, a-z), with single spaces between words.'); el('studentName').focus(); return; } if (!el('roomNumber').value) { alertMsg('Select a room number from the list.'); return; } const id = el('studentID').value; const data = { studentName: el('studentName').value.trim(), roomNumber: el('roomNumber').value.trim().toUpperCase(), admissionDate: el('admissionDate').value, totalFees: total, feesPaid: paid }; try { await request(id ? `${API}/${id}` : API, { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
         alertMsg(id ? 'Resident updated successfully.' : 'Resident added successfully.', 'success');
         resetForm();
         await loadResidents(); } catch (err) { alertMsg(err.message); } });
@@ -99,6 +115,6 @@ el('roomQuickFilter').addEventListener('change', render);
 function renderReport(title, rows) { if (!rows.length) { el('reportResult').innerHTML = `<div class="report-title">${escapeHtml(title)}</div><div class="empty-state">No records found for this report.</div>`; return; }
     el('reportResult').innerHTML = `<div class="report-title">${escapeHtml(title)} <span class="badge text-bg-light">${rows.length}</span></div><div class="table-responsive"><table class="table table-sm report-table"><thead><tr><th>ID</th><th>Student</th><th>Room</th><th>Admission</th><th>Pending</th></tr></thead><tbody>${rows.map(s => `<tr><td>${serialOf(s.studentID) || '-'}</td><td>${escapeHtml(s.studentName)}</td><td>${escapeHtml(s.roomNumber)}</td><td>${escapeHtml(s.admissionDate)}</td><td>${money(s.pendingFees)}</td></tr>`).join('')}</tbody></table></div>`; }
 el('pendingReportBtn').addEventListener('click', async () => { try { let data = await request(`${API}/reports/pending-fees`); renderReport('Pending Fees / Defaulters', data); } catch (e) { alertMsg(e.message); } });
-el('roomReportBtn').addEventListener('click', async () => { let room = el('reportRoom').value.trim(); if (!room) { alertMsg('Enter a room number to run the report.', 'warning'); return; } try { let data = await request(`${API}/reports/room?${new URLSearchParams({ roomNo: room })}`); renderReport(`Room Report — ${room}`, data); } catch (e) { alertMsg(e.message); } });
+el('roomReportBtn').addEventListener('click', async () => { let room = el('reportRoom').value.trim(); if (!room) { alertMsg('Select a room to run the report.', 'warning'); return; } try { let data = await request(`${API}/reports/room?${new URLSearchParams({ roomNo: room })}`); renderReport(`Room Report — ${room}`, data); } catch (e) { alertMsg(e.message); } });
 el('admissionsReportBtn').addEventListener('click', async () => { let start = el('dateStart').value, end = el('dateEnd').value; if (!start || !end) { alertMsg('Select both start and end dates.', 'warning'); return; } try { let data = await request(`${API}/reports/admissions?${new URLSearchParams({ start, end })}`); renderReport(`Admissions — ${start} to ${end}`, data); } catch (e) { alertMsg(e.message); } });
 el('todayLabel').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }); el('admissionDate').max = new Date().toISOString().slice(0, 10); loadResidents();

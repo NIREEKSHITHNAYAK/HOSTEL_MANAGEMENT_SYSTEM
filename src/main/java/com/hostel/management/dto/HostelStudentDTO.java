@@ -18,10 +18,12 @@ public class HostelStudentDTO {
     @PastOrPresent
     private LocalDate admissionDate;
     @NotNull
-    @DecimalMin(value = "0.00")
+    @DecimalMin(value = "0.00", message = "Total fees cannot be negative")
+    @Digits(integer = 8, fraction = 2, message = "Total fees must be a valid amount with at most 2 decimals")
     private BigDecimal totalFees;
     @NotNull
-    @DecimalMin(value = "0.00")
+    @DecimalMin(value = "0.00", message = "Fees paid cannot be negative")
+    @Digits(integer = 8, fraction = 2, message = "Fees paid must be a valid amount with at most 2 decimals")
     private BigDecimal feesPaid;
     private BigDecimal pendingFees;
 

@@ -43,6 +43,14 @@ class HostelStudentDTOValidationTest {
     }
 
     @Test
+    void rejectsNegativeTotalFees() {
+        HostelStudentDTO dto = validDto();
+        dto.setTotalFees(new BigDecimal("-500"));
+
+        assertFalse(validate(dto).isEmpty());
+    }
+
+    @Test
     void rejectsNonAlphabeticNames() {
         for (String bad : new String[] { "Aarav1", "Aarav_K", "Aarav@", "A-B", " Aarav", "Aarav  Kumar", "Aarav " }) {
             HostelStudentDTO dto = validDto();
