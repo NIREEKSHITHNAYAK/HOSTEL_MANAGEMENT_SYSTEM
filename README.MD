@@ -155,7 +155,7 @@ https://github.com/NIREEKSHITHNAYAK/HOSTEL_MANAGEMENT_SYSTEM/blob/main/Reports.p
 
 Edit :
 
-
+https://github.com/NIREEKSHITHNAYAK/HOSTEL_MANAGEMENT_SYSTEM/blob/main/Edit.png
 
 ---------------------------------------------------------------------------------------------
 
