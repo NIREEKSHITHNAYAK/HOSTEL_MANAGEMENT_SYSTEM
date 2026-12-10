@@ -7,7 +7,7 @@ const modal = new bootstrap.Modal(el('deleteModal'));
 
 function alertMsg(message, type = 'danger') { el('alertArea').innerHTML = `<div class="alert alert-${type} alert-dismissible fade show" role="alert">${escapeHtml(message)}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`; }
 
-function escapeHtml(s) { return String(s ? ? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
 function updatePreview() { let total = Number(el('totalFees').value || 0),
         paid = Number(el('feesPaid').value || 0);
