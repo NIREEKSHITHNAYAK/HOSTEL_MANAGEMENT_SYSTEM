@@ -71,10 +71,10 @@
                         </div><span class="panel-symbol"><i class="bi bi-person-plus"></i></span>
                     </div>
                     <form id="studentForm" class="p-3 p-lg-4"><input type="hidden" id="studentID">
-                        <div class="mb-3"><label class="form-label" for="studentName">Student name</label><input class="form-control" id="studentName" maxlength="100" placeholder="Full name" required>
+                        <div class="mb-3"><label class="form-label" for="studentName">Student name</label><input class="form-control" id="studentName" maxlength="100" placeholder="Full name" autocomplete="off" required><div class="invalid-feedback" id="nameError">Only English letters (A-Z, a-z) are allowed, with single spaces between words.</div>
                         </div>
                         <div class="row g-3">
-                            <div class="col-6"><label class="form-label" for="roomNumber">Room number</label><input class="form-control" id="roomNumber" maxlength="10" pattern="[A-Za-z0-9/-]+" placeholder="A-101" required></div>
+                            <div class="col-6"><label class="form-label" for="roomNumber">Room number</label><select class="form-select" id="roomNumber" required><option value="">Select room</option></select></div>
                             <div class="col-6"><label class="form-label" for="admissionDate">Admission
                                     date</label><input type="date" class="form-control" id="admissionDate" required>
                             </div>

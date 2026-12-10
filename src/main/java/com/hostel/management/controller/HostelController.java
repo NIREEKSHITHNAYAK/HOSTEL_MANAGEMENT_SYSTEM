@@ -22,6 +22,11 @@ public class HostelController {
         return service.getAll();
     }
 
+    @GetMapping("/rooms")
+    public List<String> rooms() {
+        return service.rooms();
+    }
+
     @GetMapping("/{id}")
     public HostelStudentDTO byId(@PathVariable Integer id) {
         return service.getById(id);
