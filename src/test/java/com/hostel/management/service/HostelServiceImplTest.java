@@ -56,6 +56,20 @@ class HostelServiceImplTest {
     }
 
     @Test
+    void roomReportRejectsUnknownRoom() {
+        assertThrows(IllegalArgumentException.class, () -> service.byRoom("Z-999"));
+    }
+
+    @Test
+    void createAcceptsPaidEqualToTotal() {
+        when(repository.save(any(HostelStudent.class))).thenAnswer(i -> i.getArgument(0));
+        HostelStudentDTO dto = validDto();
+        dto.setFeesPaid(dto.getTotalFees());
+
+        assertEquals(new BigDecimal("0.00"), service.create(dto).getPendingFees());
+    }
+
+    @Test
     void admissionsRejectsInvertedDateRange() {
         LocalDate end = LocalDate.of(2026, 1, 1);
         LocalDate start = LocalDate.of(2026, 2, 1);
