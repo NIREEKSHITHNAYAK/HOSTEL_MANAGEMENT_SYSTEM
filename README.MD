@@ -143,7 +143,7 @@ Dashboard :
 
 Add Secton :
 
-
+https://github.com/NIREEKSHITHNAYAK/HOSTEL_MANAGEMENT_SYSTEM/blob/main/Add%20Secton.png
 
 ---------------------------------------------------------------------------------------------
 
