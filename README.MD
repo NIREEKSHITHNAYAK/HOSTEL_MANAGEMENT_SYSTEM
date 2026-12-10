@@ -161,6 +161,7 @@ https://github.com/NIREEKSHITHNAYAK/HOSTEL_MANAGEMENT_SYSTEM/blob/main/Edit.png
 
 Delete :
 
+https://github.com/NIREEKSHITHNAYAK/HOSTEL_MANAGEMENT_SYSTEM/blob/main/Delete.png
 
 
 ---------------------------------------------------------------------------------------------
