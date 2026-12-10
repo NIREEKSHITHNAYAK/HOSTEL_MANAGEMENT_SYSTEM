@@ -149,7 +149,7 @@ https://github.com/NIREEKSHITHNAYAK/HOSTEL_MANAGEMENT_SYSTEM/blob/main/Add%20Sec
 
 Reports :
 
-
+https://github.com/NIREEKSHITHNAYAK/HOSTEL_MANAGEMENT_SYSTEM/blob/main/Reports.png
 
 ---------------------------------------------------------------------------------------------
 
