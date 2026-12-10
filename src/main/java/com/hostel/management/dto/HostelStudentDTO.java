@@ -8,6 +8,7 @@ public class HostelStudentDTO {
     private Integer studentID;
     @NotBlank
     @Size(max = 100)
+    @Pattern(regexp = "[A-Za-z]+( [A-Za-z]+)*", message = "Name may contain only English letters (A-Z, a-z), with single spaces between words")
     private String studentName;
     @NotBlank
     @Size(max = 10)

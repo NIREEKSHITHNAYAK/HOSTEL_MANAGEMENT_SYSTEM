@@ -22,7 +22,7 @@ class HostelServiceImplTest {
     @BeforeEach
     void setUp() {
         repository = mock(HostelRepository.class);
-        service = new HostelServiceImpl(repository);
+        service = new HostelServiceImpl(repository, "A-101,A-102");
     }
 
     @Test
@@ -43,6 +43,14 @@ class HostelServiceImplTest {
     void createRejectsPaidFeesAboveTotalFees() {
         HostelStudentDTO dto = validDto();
         dto.setFeesPaid(new BigDecimal("70000.00"));
+
+        assertThrows(IllegalArgumentException.class, () -> service.create(dto));
+    }
+
+    @Test
+    void createRejectsUnknownRoom() {
+        HostelStudentDTO dto = validDto();
+        dto.setRoomNumber("Z-999");
 
         assertThrows(IllegalArgumentException.class, () -> service.create(dto));
     }

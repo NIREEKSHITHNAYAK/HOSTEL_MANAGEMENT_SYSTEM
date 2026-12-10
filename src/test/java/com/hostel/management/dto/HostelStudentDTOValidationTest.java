@@ -42,6 +42,15 @@ class HostelStudentDTOValidationTest {
         assertFalse(validate(dto).isEmpty());
     }
 
+    @Test
+    void rejectsNonAlphabeticNames() {
+        for (String bad : new String[] { "Aarav1", "Aarav_K", "Aarav@", "A-B", " Aarav", "Aarav  Kumar", "Aarav " }) {
+            HostelStudentDTO dto = validDto();
+            dto.setStudentName(bad);
+            assertFalse(validate(dto).isEmpty(), bad);
+        }
+    }
+
     private Set<ConstraintViolation<HostelStudentDTO>> validate(HostelStudentDTO dto) {
         return validator.validate(dto);
     }

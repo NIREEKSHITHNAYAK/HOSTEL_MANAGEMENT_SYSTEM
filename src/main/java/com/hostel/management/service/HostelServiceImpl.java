@@ -4,19 +4,32 @@ import com.hostel.management.dto.HostelStudentDTO;
 import com.hostel.management.entity.HostelStudent;
 import com.hostel.management.exception.ResourceNotFoundException;
 import com.hostel.management.repository.HostelRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
+import java.util.TreeSet;
 
 @Service
 @Transactional
 public class HostelServiceImpl implements HostelService {
     private final HostelRepository repo;
+    private final List<String> configuredRooms;
 
-    public HostelServiceImpl(HostelRepository repo) {
+    public HostelServiceImpl(HostelRepository repo, @Value("${hostel.rooms}") String rooms) {
         this.repo = repo;
+        this.configuredRooms = Arrays.stream(rooms.split(",")).map(r -> r.trim().toUpperCase())
+                .filter(r -> !r.isEmpty()).toList();
+    }
+
+    /** Configured rooms plus any room already used by a stored record, sorted. */
+    public List<String> rooms() {
+        TreeSet<String> all = new TreeSet<>(configuredRooms);
+        all.addAll(repo.findDistinctRoomNumbers());
+        return List.copyOf(all);
     }
 
     public List<HostelStudentDTO> getAll() {
@@ -29,12 +42,14 @@ public class HostelServiceImpl implements HostelService {
 
     public HostelStudentDTO create(HostelStudentDTO d) {
         validateFees(d);
+        validateRoom(d);
         HostelStudent s = fromDto(d);
         return toDto(repo.save(s));
     }
 
     public HostelStudentDTO update(Integer id, HostelStudentDTO d) {
         validateFees(d);
+        validateRoom(d);
         HostelStudent s = find(id);
         s.setStudentName(d.getStudentName().trim());
         s.setRoomNumber(d.getRoomNumber().trim().toUpperCase());
@@ -67,6 +82,11 @@ public class HostelServiceImpl implements HostelService {
 
     private HostelStudent find(Integer id) {
         return repo.findById(id).orElseThrow(() -> new ResourceNotFoundException("Student record not found: " + id));
+    }
+
+    private void validateRoom(HostelStudentDTO d) {
+        if (!rooms().contains(d.getRoomNumber().trim().toUpperCase()))
+            throw new IllegalArgumentException("Room number must be selected from the available rooms.");
     }
 
     private void validateFees(HostelStudentDTO d) {

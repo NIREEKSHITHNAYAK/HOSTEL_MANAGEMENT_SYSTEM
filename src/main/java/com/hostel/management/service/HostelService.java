@@ -16,6 +16,8 @@ public interface HostelService {
 
     void delete(Integer id);
 
+    List<String> rooms();
+
     List<HostelStudentDTO> pendingFees();
 
     List<HostelStudentDTO> byRoom(String roomNo);
