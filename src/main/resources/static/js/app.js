@@ -95,7 +95,7 @@ function checkFees() { const tv = el('totalFees').value,
 function checkName() { const v = el('studentName').value.trim(),
         bad = v !== '' && !NAME_RE.test(v);
     el('studentName').classList.toggle('is-invalid', bad); return !bad; }
-el('studentName').addEventListener('input', checkName);
+el('studentName').addEventListener('input', e => { const i = e.target, c = i.selectionStart, old = i.value, v = old.replace(/[^A-Za-z ]/g, ''); if (v !== old) { i.value = v; const p = Math.max(0, (c || 0) - (old.length - v.length)); i.setSelectionRange(p, p); } checkName(); });
 el('studentForm').addEventListener('submit', async e => { e.preventDefault(); let total = Number(el('totalFees').value),
         paid = Number(el('feesPaid').value); if (!checkFees()) { alertMsg(el('paidError').textContent || el('totalError').textContent); el((el('paidError').textContent ? 'feesPaid' : 'totalFees')).focus(); return; } if (!el('studentName').value.trim() || !checkName()) { alertMsg('Student name may contain only English letters (A-Z, a-z), with single spaces between words.'); el('studentName').focus(); return; } if (!el('roomNumber').value) { alertMsg('Select a room number from the list.'); return; } const id = el('studentID').value; const data = { studentName: el('studentName').value.trim(), roomNumber: el('roomNumber').value.trim().toUpperCase(), admissionDate: el('admissionDate').value, totalFees: total, feesPaid: paid }; try { await request(id ? `${API}/${id}` : API, { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
         alertMsg(id ? 'Resident updated successfully.' : 'Resident added successfully.', 'success');
