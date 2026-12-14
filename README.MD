@@ -137,7 +137,8 @@ Screenshot
 
 Dashboard :
 
-https://github.com/NIREEKSHITHNAYAK/HOSTEL_MANAGEMENT_SYSTEM/blob/main/Dashboard.png?raw=true
+https://github.com/NIREEKSHITHNAYAK/HOSTEL_MANAGEMENT_SYSTEM/blob/main/Dashboard.png
+
 ----------------------------------------------------------------------------------------------
 
 Add Secton :
