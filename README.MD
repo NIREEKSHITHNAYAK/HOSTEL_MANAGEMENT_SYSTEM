@@ -133,36 +133,23 @@ Deployed Application: https://hostelmanagementsystem-production-bd49821a.up.rail
 
 Screenshot
 
----------------------------------------------------------------------------------------------
 
-Dashboard :
+## 📸 Screenshots
 
-https://github.com/NIREEKSHITHNAYAK/HOSTEL_MANAGEMENT_SYSTEM/blob/main/Dashboard.png
+### Dashboard
+![Dashboard](Dashboard.png)
 
-----------------------------------------------------------------------------------------------
+### Add Student
+![Add Student](Add%20Secton.png)
 
-Add Secton :
+### Reports
+![Reports](Reports.png)
 
-https://github.com/NIREEKSHITHNAYAK/HOSTEL_MANAGEMENT_SYSTEM/blob/main/Add%20Secton.png
+### Edit Student
+![Edit Student](Edit.png)
 
----------------------------------------------------------------------------------------------
-
-Reports :
-
-https://github.com/NIREEKSHITHNAYAK/HOSTEL_MANAGEMENT_SYSTEM/blob/main/Reports.png
-
----------------------------------------------------------------------------------------------
-
-Edit :
-
-https://github.com/NIREEKSHITHNAYAK/HOSTEL_MANAGEMENT_SYSTEM/blob/main/Edit.png
-
----------------------------------------------------------------------------------------------
-
-Delete :
-
-https://github.com/NIREEKSHITHNAYAK/HOSTEL_MANAGEMENT_SYSTEM/blob/main/Delete.png
-
+### Delete Student
+![Delete Student](Delete.png)
 
 ---------------------------------------------------------------------------------------------
 
